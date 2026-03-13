@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Summer Invitation</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  color: white;
+  text-align: center;
+}
+
+/* INTRO SCREEN */
+#intro {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  color: #00ff88;
+}
+
+/* MAIN SCREEN */
+#main {
+  display: none;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: linear-gradient(-45deg,#ff9966,#ff5e62,#ffc371,#ff9a9e);
+  background-size: 400% 400%;
+  animation: bgmove 12s infinite alternate;
+}
+
+@keyframes bgmove {
+  0% {background-position: 0%;}
+  100% {background-position: 100%;}
+}
+
+.container {
+  background: rgba(0,0,0,0.5);
+  padding: 30px;
+  border-radius: 15px;
+}
+
+/* Buttons */
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  margin: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+#yes { background: #00ff88; }
+#no { background: #ff4444; }
+#maybe { background: #ffaa00; }
+
+#message {
+  margin-top: 20px;
+  font-size: 20px;
+}
+
+/* Fireworks canvas */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* Ending screen */
+#ending {
+  display: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: black;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  font-size: 28px;
+  color: #ffdd00;
+}
+</style>
+</head>
+<body>
+
+<!-- Intro -->
+<div id="intro"><span id="text">Initializing summer protocol...</span></div>
+
+<!-- Main Invitation -->
+<div id="main">
+  <div class="container">
+    <h1>☀️ Summer is coming...</h1>
+    <p>Instead of letting this summer pass by...</p>
+    <p>Would you like to go out with me this summer? 🌴</p>
+    <button id="yes">YES 💛</button>
+    <button id="maybe">MAYBE 🤔</button>
+    <button id="no">NO 😅</button>
+    <p id="message"></p>
+  </div>
+</div>
+
+<!-- Ending -->
+<div id="ending">
+  <div>❤️ Mission Success ❤️</div>
+  <div>Best summer incoming...</div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+// Hacker intro sequence
+let text = document.getElementById("text");
+let introLines = [
+  "Initializing summer protocol...",
+  "Loading courage.exe...",
+  "Scanning heart...",
+  "Feelings detected...",
+  "Preparing important question..."
+];
+let i = 0;
+function nextLine() {
+  text.innerHTML = introLines[i];
+  i++;
+  if(i < introLines.length) {
+    setTimeout(nextLine, 1000);
+  } else {
+    setTimeout(()=>{
+      document.getElementById("intro").style.display="none";
+      document.getElementById("main").style.display="flex";
+    }, 1000);
+  }
+}
+nextLine();
+
+// Buttons
+let yes = document.getElementById("yes");
+let no = document.getElementById("no");
+let maybe = document.getElementById("maybe");
+let message = document.getElementById("message");
+let maybeCount = 0;
+
+// NO button runs away
+no.onmouseover = function(){
+  let x = Math.random()*250-125;
+  let y = Math.random()*250-125;
+  no.style.transform = `translate(${x}px,${y}px)`;
+}
+
+// MAYBE button
+maybe.onclick = function(){
+  maybeCount++;
+  if(maybeCount==1) message.innerHTML="🤔 Hmm... that's not a no...";
+  else if(maybeCount==2) message.innerHTML="I’ll take that as 50% yes 😌";
+  else if(maybeCount==3) message.innerHTML="Okay okay… that's basically a yes.";
+  else yes.click();
+}
+
+// YES button
+yes.onclick = function(){
+  message.innerHTML = "🎉 SHE SAID YES!!";
+  startFireworks();
+  setTimeout(()=>{
+    message.innerHTML+="<br><br>📅 First date: One week after graduation 😌";
+  }, 1500);
+  setTimeout(()=>{
+    document.getElementById("ending").style.display="flex";
+  }, 4000);
+}
+
+// Fireworks
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let particles = [];
+
+function startFireworks() {
+  for(let i=0;i<100;i++){
+    particles.push({
+      x:canvas.width/2,
+      y:canvas.height/2,
+      vx:(Math.random()-0.5)*8,
+      vy:(Math.random()-0.5)*8,
+      life:60
+    });
+  }
+  animate();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.fillStyle="white";
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.life<=0) particles.splice(i,1);
+  });
+  if(particles.length>0) requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
